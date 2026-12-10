@@ -1,5 +1,5 @@
 import React, { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react';
-import { Account, api, guestDeck, loadDeck, saveGuestDeck, SaveStatus, syncAccount } from '../../entities/app/ui/JapaneseApp/account';
+import { Account, api, guestDeck, loadAccountDeck, loadDeck, saveGuestDeck, SaveStatus, syncAccount, warnBeforeLeaving } from '../../entities/app/ui/JapaneseApp/account';
 import { DeckData, useDeck } from '../../entities/app/ui/JapaneseApp/model';
 
 type Session = { kind: 'loading' } | { kind: 'guest' } | { kind: 'account'; account: Account };
@@ -33,7 +33,8 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
         let active = true;
         api<Account | null>('session').then((account) => {
             if (!active) return;
-            loadDeck(account ? account.deck : guestDeck());
+            if (account) loadAccountDeck(account);
+            else loadDeck(guestDeck());
             setSession(account ? { kind: 'account', account } : { kind: 'guest' });
         }).catch((reason: Error) => {
             if (!active) return;
@@ -55,14 +56,20 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
             };
         }
         if (session.kind === 'guest') {
-            const stop = useDeck.subscribe(() => {
+            const unsubscribe = useDeck.subscribe(() => {
                 try {
                     saveGuestDeck();
+                    window.removeEventListener('beforeunload', warnBeforeLeaving);
                     setSaveStatus({ state: 'idle' });
                 } catch {
+                    window.addEventListener('beforeunload', warnBeforeLeaving);
                     setSaveStatus({ state: 'error', message: 'Не удалось сохранить словарь в хранилище вкладки.' });
                 }
             });
+            const stop = () => {
+                unsubscribe();
+                window.removeEventListener('beforeunload', warnBeforeLeaving);
+            };
             guestSync.current = stop;
             return () => {
                 stop();
@@ -74,7 +81,7 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     async function authenticate(registering: boolean, login: string, password: string, deck?: DeckData) {
         const account = await api<Account>(registering ? 'register' : 'login', 'POST', { login, password, deck });
         guestSync.current?.();
-        loadDeck(account.deck);
+        loadAccountDeck(account);
         setError('');
         setSession({ kind: 'account', account });
     }
@@ -97,7 +104,7 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
             throw new Error('Сессия изменилась. Войдите заново.');
         }
         sync.current?.stop();
-        loadDeck(account.deck);
+        loadAccountDeck(account, true);
         setSession({ kind: 'account', account });
     }
 

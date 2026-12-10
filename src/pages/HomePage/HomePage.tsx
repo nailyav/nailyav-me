@@ -1,31 +1,22 @@
-import React, { useEffect } from 'react';
-import styles from './HomePage.module.scss';
+import React from 'react';
+import { Link } from 'react-router-dom';
 import { ContactsSection, HeroSection, MiniAppsSection, ProjectsSection } from 'widgets';
-import { useLocation } from 'react-router-dom';
+import site from '../../shared/ui/SiteLayout/SiteLayout.module.scss';
+import styles from './HomePage.module.scss';
 
-export const HomePage: React.FC = () => {
-    const location = useLocation();
-
-    useEffect(() => {
-        if (!location.hash) return;
-
-        const id = location.hash.slice(1);
-        const element = document.getElementById(id);
-
-        if (element) {
-            element.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start',
-            });
-        }
-    }, [location.hash]);
-    
+export function HomePage() {
     return (
-        <>
+        <main className={`${site.container} ${styles.page}`}>
+            <nav className={styles.sections} aria-label="Разделы портфолио">
+                <Link to="#about">Обо мне</Link>
+                <Link to="#projects">Проекты</Link>
+                <Link to="#mini-apps">Приложения</Link>
+                <Link to="#contacts">Контакты</Link>
+            </nav>
             <HeroSection />
             <ProjectsSection />
             <MiniAppsSection />
             <ContactsSection />
-        </>
+        </main>
     );
-};
+}

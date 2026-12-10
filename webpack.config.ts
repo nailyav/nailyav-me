@@ -7,8 +7,8 @@ import { BundleAnalyzerPlugin } from 'webpack-bundle-analyzer';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
 import { BuildEnv } from './config/build/config';
 
-export default (env: BuildEnv) => {
-    const mode = env.mode || 'development';
+export default (env: BuildEnv, argv: { mode?: BuildEnv['mode'] }) => {
+    const mode = argv.mode ?? env.mode ?? 'development';
     const PORT = env.port || 3000;
 
     const isDev = mode === 'development';
@@ -59,7 +59,10 @@ export default (env: BuildEnv) => {
             rules: [
                 {
                     test: /\.tsx?$/,
-                    use: 'ts-loader',
+                    use: {
+                        loader: 'ts-loader',
+                        options: { compilerOptions: { module: 'esnext', moduleResolution: 'bundler' } },
+                    },
                     exclude: /node_modules/,
                 },
                 {

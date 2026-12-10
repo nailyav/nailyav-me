@@ -1,0 +1,25 @@
+.page {
+    padding-block: clamp(16px, 3vw, 36px) clamp(36px, 6vw, 80px);
+}
+
+.heading {
+    margin-block: clamp(18px, 3.5vw, 46px) clamp(22px, 4vw, 48px);
+
+    h1 {
+        margin: 0;
+        font: 700 clamp(2rem, 7.3vw, 5.7rem)/1.05 var(--font-family-body);
+        letter-spacing: -0.07em;
+        overflow-wrap: anywhere;
+    }
+
+    span {
+        color: var(--site-purple);
+    }
+
+    p {
+        max-width: 50ch;
+        margin: 14px 0 0;
+        color: var(--site-muted);
+        font-size: clamp(1rem, 2vw, 1.125rem);
+    }
+}

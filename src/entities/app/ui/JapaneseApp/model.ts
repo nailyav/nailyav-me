@@ -39,6 +39,7 @@ export type CardRef = { kind: CardKind; id: string };
 export type Collection = { id: string; name: string; kind: CardKind; cards: CardRef[] };
 
 type WordCollectionTarget = Pick<Collection, 'id' | 'name'>;
+export type WordUpdate = { word: Word; targets?: WordCollectionTarget[] };
 
 export const mistakesId = (kind: CardKind) => `mistakes:${kind}`;
 
@@ -55,8 +56,9 @@ interface Deck {
     deletedStarterWords: string[];
     deletedKanji: string[];
     kanjiCatalogVersion: number;
+    textbookExamplesVersion: number;
     ensureKanji: (character: string) => void;
-    saveKanji: (card: Kanji, collectionIds?: string[]) => void;
+    saveKanji: (card: Kanji, collectionIds?: string[], examples?: WordUpdate[]) => void;
     deleteKanji: (characters: string[]) => void;
     saveWord: (word: Word, targets?: WordCollectionTarget[]) => void;
     deleteWords: (ids: string[]) => void;
@@ -65,7 +67,7 @@ interface Deck {
     importTextbookCollection: (id: string) => void;
 }
 
-export type DeckData = Pick<Deck, 'kanji' | 'words' | 'collections' | 'deletedStarterWords' | 'deletedKanji' | 'kanjiCatalogVersion'>;
+export type DeckData = Pick<Deck, 'kanji' | 'words' | 'collections' | 'deletedStarterWords' | 'deletedKanji' | 'kanjiCatalogVersion' | 'textbookExamplesVersion'>;
 
 export type SavedDeckData = Partial<Omit<DeckData, 'collections'>> & {
     collections?: (Omit<Collection, 'kind'> & { kind?: CardKind })[];
@@ -89,6 +91,10 @@ export const textbookCards: {
 
 const legacyDefaultKanji = new Set(starterKanji.slice(0, 2).flat().map(({ character }) => character));
 const kanjiCatalogVersion = 2;
+const textbookExamplesVersion = 1;
+const textbookExamplesByLesson = new Map<string, readonly Word[]>(starterExamples.map((examples, index) =>
+    [`starter-kanji-${index + 1}`, examples] as const
+));
 
 function legacyPlaceholderBatch(lessons: Word[][]) {
     return [...new Set(lessons.flatMap((lesson) => lesson.flatMap(({ text }) => kanjiIn(text))))]
@@ -140,14 +146,16 @@ function copyTextbookWords(words: DeckData['words']) {
     const wordKey = ({ text, kana }: Word) => JSON.stringify([text, kana]);
     const idsBySpelling = new Map(Object.values(words).map((word) => [wordKey(word), word.id]));
 
-    return (source: Word) => {
-        const id = `personal:${source.id}`;
-        if (words[id]) return id;
+    return (source: Word, acceptEditedWord = true) => {
+        const originalId = `personal:${source.id}`;
+        if (acceptEditedWord && words[originalId]) return originalId;
 
         const key = wordKey(source);
         const existingId = idsBySpelling.get(key);
         if (existingId) return existingId;
 
+        let id = originalId;
+        for (let suffix = 2; words[id]; suffix++) id = `${originalId}:${suffix}`;
         words[id] = {
             ...source,
             id,
@@ -156,6 +164,50 @@ function copyTextbookWords(words: DeckData['words']) {
         idsBySpelling.set(key, id);
         return id;
     };
+}
+
+function examplesForKanji(character: string) {
+    const lesson = textbookKanji[character]?.lesson;
+    return (textbookExamplesByLesson.get(`starter-kanji-${lesson}`) ?? []).filter((word) => word.text.includes(character));
+}
+
+function addTextbookExamples(
+    examples: Iterable<Word>,
+    words: DeckData['words'],
+    kanji: DeckData['kanji'],
+    deletedKanji: ReadonlySet<string>,
+) {
+    const copyWord = copyTextbookWords(words);
+    for (const example of examples) {
+        const word = words[copyWord(example, false)];
+        includeWordKanji(kanji, word.text, deletedKanji);
+    }
+}
+
+function restoreImportedExamples(words: DeckData['words'], kanji: DeckData['kanji'], collections: Collection[], deletedKanji: ReadonlySet<string>) {
+    const imported = new Set(Object.values(kanji).filter(({ character, lesson }) =>
+        lesson && textbookKanji[character]?.lesson === lesson
+    ).map(({ character }) => character));
+    const examples = new Set<Word>();
+
+    for (const collection of collections) {
+        if (collection.kind !== 'kanji' || !collection.id.startsWith('imported:')) continue;
+        const lesson = collection.id.slice('imported:'.length);
+        const source = textbookCollectionsById.get(lesson);
+        if (source?.kind !== 'kanji') continue;
+        const currentIds = new Set(collection.cards.filter(({ id }) => kanji[id]).map(({ id }) => id));
+        for (const { id } of source.cards) {
+            if (currentIds.has(id)) imported.add(id);
+        }
+        if (source.cards.every(({ id }) => currentIds.has(id))) {
+            for (const word of textbookExamplesByLesson.get(lesson) ?? []) examples.add(word);
+        }
+    }
+
+    for (const character of imported) {
+        for (const word of examplesForKanji(character)) examples.add(word);
+    }
+    addTextbookExamples(examples, words, kanji, deletedKanji);
 }
 
 function hasPersonalWordEdits(word: Word, shared: Word) {
@@ -244,27 +296,74 @@ export function withStarterData(data: SavedDeckData = {}): DeckData {
         }));
     });
 
-    return { kanji, words, collections, deletedStarterWords: [], deletedKanji: [...deletedKanji], kanjiCatalogVersion };
+    if (data.textbookExamplesVersion !== textbookExamplesVersion) {
+        restoreImportedExamples(words, kanji, collections, deletedKanji);
+    }
+
+    return { kanji, words, collections, deletedStarterWords: [], deletedKanji: [...deletedKanji], kanjiCatalogVersion, textbookExamplesVersion };
 }
 
-export function deckData({ words, kanji, collections, deletedKanji, kanjiCatalogVersion }: DeckData): DeckData {
-    return { words, kanji, collections, deletedStarterWords: [], deletedKanji, kanjiCatalogVersion };
+export function deckData({ words, kanji, collections, deletedKanji, kanjiCatalogVersion, textbookExamplesVersion }: DeckData): DeckData {
+    return { words, kanji, collections, deletedStarterWords: [], deletedKanji, kanjiCatalogVersion, textbookExamplesVersion };
+}
+
+function wordChanges({ kanji, words, collections, deletedKanji }: DeckData, { word, targets }: WordUpdate): Partial<DeckData> {
+    const updatedKanji = { ...kanji };
+    const blocked = new Set(deletedKanji);
+    if (!words[word.id]) {
+        for (const character of kanjiIn(word.text)) blocked.delete(character);
+    }
+    includeWordKanji(updatedKanji, word.text, blocked);
+    const changes: Partial<DeckData> = { kanji: updatedKanji, words: { ...words, [word.id]: word } };
+    if (blocked.size !== deletedKanji.length) changes.deletedKanji = [...blocked];
+    if (targets) {
+        const selected = new Set(targets.map(({ id }) => id));
+        const existingIds = new Set(collections.map(({ id }) => id));
+        const card: CardRef = { kind: 'word', id: word.id };
+        changes.collections = collections.map((collection) => {
+            if (collection.kind !== 'word' || collection.id === mistakesId('word')) return collection;
+
+            const alreadyIncludesWord = collection.cards.some(({ id }) => id === word.id);
+            const shouldIncludeWord = selected.has(collection.id);
+            if (alreadyIncludesWord === shouldIncludeWord) return collection;
+
+            const cards = shouldIncludeWord
+                ? [...collection.cards, card]
+                : collection.cards.filter(({ id }) => id !== word.id);
+            return { ...collection, cards };
+        });
+        for (const target of targets) {
+            if (existingIds.has(target.id)) continue;
+            changes.collections.push({ ...target, kind: 'word', cards: [card] });
+            existingIds.add(target.id);
+        }
+    }
+    return changes;
 }
 
 export const useDeck = create<Deck>()((set) => ({
     ...withStarterData(),
     ensureKanji: (character) =>
-        set(({ kanji, deletedKanji }) => {
+        set(({ kanji, words, deletedKanji }) => {
             if (kanji[character]) return {};
+            const blocked = new Set(deletedKanji);
+            blocked.delete(character);
+            const updatedKanji = { ...kanji, [character]: textbookKanji[character] ?? { character, translation: '' } };
+            const examples = examplesForKanji(character);
+            const updatedWords = examples.length ? { ...words } : words;
+            addTextbookExamples(examples, updatedWords, updatedKanji, blocked);
             return {
-                kanji: { ...kanji, [character]: { character, translation: '' } },
-                deletedKanji: deletedKanji.filter((id) => id !== character),
+                kanji: updatedKanji,
+                words: updatedWords,
+                deletedKanji: [...blocked],
             };
         }),
-    saveKanji: (card, collectionIds) =>
-        set(({ kanji, collections, deletedKanji }) => {
+    saveKanji: (card, collectionIds, examples = []) =>
+        set((state) => {
+            const { kanji, collections, deletedKanji } = state;
             const selected = collectionIds && new Set(collectionIds);
-            return {
+            const changes = {
+                ...deckData(state),
                 kanji: { ...kanji, [card.character]: card },
                 deletedKanji: deletedKanji.filter((id) => id !== card.character),
                 collections: selected ? collections.map((collection) => {
@@ -277,6 +376,13 @@ export const useDeck = create<Deck>()((set) => ({
                     return { ...collection, cards };
                 }) : collections,
             };
+            for (const example of examples) Object.assign(changes, wordChanges(changes, example));
+            const textbookExamples = kanji[card.character] ? [] : examplesForKanji(card.character);
+            if (textbookExamples.length) {
+                changes.words = { ...changes.words };
+                addTextbookExamples(textbookExamples, changes.words, changes.kanji, new Set(changes.deletedKanji));
+            }
+            return changes;
         }),
     deleteKanji: (characters) =>
         set(({ kanji, collections, deletedKanji }) => {
@@ -290,35 +396,7 @@ export const useDeck = create<Deck>()((set) => ({
                 deletedKanji: [...new Set([...deletedKanji, ...removed])],
             };
         }),
-    saveWord: (word, targets) =>
-        set(({ kanji, words, collections, deletedKanji }) => {
-            const updatedKanji = { ...kanji };
-            includeWordKanji(updatedKanji, word.text, new Set(deletedKanji));
-            const changes: Partial<DeckData> = { kanji: updatedKanji, words: { ...words, [word.id]: word } };
-            if (targets) {
-                const selected = new Set(targets.map(({ id }) => id));
-                const existingIds = new Set(collections.map(({ id }) => id));
-                const card: CardRef = { kind: 'word', id: word.id };
-                changes.collections = collections.map((collection) => {
-                    if (collection.kind !== 'word' || collection.id === mistakesId('word')) return collection;
-
-                    const alreadyIncludesWord = collection.cards.some(({ id }) => id === word.id);
-                    const shouldIncludeWord = selected.has(collection.id);
-                    if (alreadyIncludesWord === shouldIncludeWord) return collection;
-
-                    const cards = shouldIncludeWord
-                        ? [...collection.cards, card]
-                        : collection.cards.filter(({ id }) => id !== word.id);
-                    return { ...collection, cards };
-                });
-                for (const target of targets) {
-                    if (existingIds.has(target.id)) continue;
-                    changes.collections.push({ ...target, kind: 'word', cards: [card] });
-                    existingIds.add(target.id);
-                }
-            }
-            return changes;
-        }),
+    saveWord: (word, targets) => set((state) => wordChanges(state, { word, targets })),
     deleteWords: (ids) =>
         set(({ words, collections }) => {
             const removed = new Set(ids.filter((id) => Object.prototype.hasOwnProperty.call(words, id)));
@@ -350,6 +428,7 @@ export const useDeck = create<Deck>()((set) => ({
             const updatedKanji = { ...kanji };
             if (source.kind === 'kanji') {
                 const imported = new Set(source.cards.map(({ id }) => id));
+                const blocked = new Set(deletedKanji.filter((character) => !imported.has(character)));
                 for (const character of imported) {
                     const card = textbookKanji[character];
                     const existing = updatedKanji[character];
@@ -360,9 +439,12 @@ export const useDeck = create<Deck>()((set) => ({
                         kun: existing?.kun ?? card.kun,
                     };
                 }
+                const updatedWords = { ...words };
+                addTextbookExamples(textbookExamplesByLesson.get(sourceId) ?? [], updatedWords, updatedKanji, blocked);
                 return {
                     kanji: updatedKanji,
-                    deletedKanji: deletedKanji.filter((character) => !imported.has(character)),
+                    words: updatedWords,
+                    deletedKanji: [...blocked],
                     collections: [...collections, { ...source, id, cards: source.cards.map((card) => ({ ...card })) }],
                 };
             }
@@ -371,12 +453,18 @@ export const useDeck = create<Deck>()((set) => ({
             const blocked = new Set(deletedKanji);
             const copyTextbookWord = copyTextbookWords(updatedWords);
             const wordIds = new Set(source.cards.map((card) => copyTextbookWord(sharedWords[card.id])));
-            for (const wordId of wordIds) includeWordKanji(updatedKanji, updatedWords[wordId].text, blocked);
+            for (const wordId of wordIds) {
+                const { text } = updatedWords[wordId];
+                if (!words[wordId]) {
+                    for (const character of kanjiIn(text)) blocked.delete(character);
+                }
+                includeWordKanji(updatedKanji, text, blocked);
+            }
 
             const copy: Collection = {
                 id, name: source.name, kind: 'word',
                 cards: [...wordIds].map((wordId) => ({ kind: 'word', id: wordId })),
             };
-            return { words: updatedWords, kanji: updatedKanji, collections: [...collections, copy] };
+            return { words: updatedWords, kanji: updatedKanji, deletedKanji: [...blocked], collections: [...collections, copy] };
         }),
 }));

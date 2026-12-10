@@ -1,84 +1,140 @@
 .login {
     display: grid;
-    gap: 16px;
-    width: min(100% - 24px, 420px);
-    box-sizing: border-box;
-    margin: clamp(24px, 8vh, 70px) auto;
-    padding: clamp(16px, 4vw, 30px);
-    border-radius: 22px;
-    color: #412d38;
-    background: #fff;
+    gap: 8px;
+    width: min(calc(100% - 2 * var(--site-gutter)), 480px);
+    margin: clamp(16px, 5vw, 62px) auto 0;
+    padding-bottom: 36px;
+}
 
-    h1 {
-        margin: 0;
-        font-size: clamp(1.45rem, 5vw, 2rem);
-    }
+.loginPanel {
+    display: grid;
+    gap: 20px;
+    padding: clamp(16px, 4vw, 34px);
+    border: 1px solid var(--site-line);
+    border-radius: 24px;
+    background: var(--site-surface);
 
     form,
     label {
         display: grid;
-        gap: 10px;
+        gap: 8px;
     }
 
-    button,
-    input {
+    form {
+        gap: 13px;
+    }
+
+    label {
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    input:not([type='checkbox']),
+    button {
+        min-width: 0;
+        min-height: 46px;
         box-sizing: border-box;
-        padding: 8px 12px;
-        border: 1px solid #e8d5de;
-        border-radius: 10px;
-        color: inherit;
-        background: white;
+        padding: 9px 12px;
+        border: 1px solid var(--site-line);
+        border-radius: 9px;
+        color: var(--site-ink);
+        background: var(--site-surface);
         font: inherit;
     }
 
+    input:not([type='checkbox']) {
+        width: 100%;
+        font-size: 1rem;
+        font-weight: 400;
+    }
+
     button {
+        font-size: 0.875rem;
+        font-weight: 600;
         cursor: pointer;
 
         &:enabled:hover {
-            background: #fff4f8;
+            border-color: var(--site-purple);
+            background: var(--site-lavender);
+        }
+
+        &:disabled {
+            opacity: 0.64;
+            cursor: wait;
         }
     }
 
     .primary {
-        background: #f6bfd4;
+        margin-top: 3px;
+        border-color: var(--site-plum);
+        color: white;
+        background: var(--site-plum);
+
+        &:enabled:hover {
+            background: var(--site-purple);
+        }
     }
 
     .checkbox {
         display: flex;
         align-items: center;
+        min-height: 42px;
+        color: var(--site-muted);
+
+        input {
+            flex: 0 0 auto;
+            width: 17px;
+            height: 17px;
+            accent-color: var(--site-purple);
+        }
+    }
+
+    .error {
+        margin: 0;
+        padding: 8px 12px;
+        border: 1px solid #e3c0cb;
+        border-radius: 8px;
+        background: #fff0f3;
         font-size: 0.875rem;
     }
 }
 
-.loginBack {
-    display: inline-flex;
-    align-items: center;
-    justify-self: start;
-    gap: 10px;
-    color: var(--gray);
-    font-size: 0.875rem;
+.loginHeading {
+    h1 {
+        margin: 0;
+        font: 700 clamp(1.6rem, 5vw, 2.35rem)/1.1 var(--font-family-body);
+        letter-spacing: -0.055em;
+    }
+
+    p {
+        margin: 10px 0 0;
+        color: var(--site-muted);
+        font-size: 0.9rem;
+    }
 }
 
 .modes {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px;
-    padding: 3px;
+    padding: 4px;
     border-radius: 12px;
-    background: #eeeaf0;
+    background: var(--site-lavender);
 
     button {
-        border: 0;
+        min-height: 42px;
+        border-color: transparent;
         background: transparent;
 
         &[aria-pressed='true'] {
-            background: #fff;
-            box-shadow: 0 1px 4px rgb(42 22 35 / 16%);
+            border-color: var(--site-line);
+            background: var(--site-surface);
         }
     }
 }
 
 .loading {
+    margin: 24px auto;
     text-align: center;
 }
 
@@ -88,15 +144,15 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 8px 12px;
-    color: #74636d;
+    color: var(--site-muted, #74636d);
     font-size: 0.875rem;
 
     button {
         padding: 4px 10px;
-        border: 1px solid #e8d5de;
+        border: 1px solid var(--site-line, #e8d5de);
         border-radius: 8px;
-        color: #412d38;
-        background: #fff;
+        color: var(--site-ink, #412d38);
+        background: var(--site-surface, #fff);
         font: inherit;
         cursor: pointer;
     }

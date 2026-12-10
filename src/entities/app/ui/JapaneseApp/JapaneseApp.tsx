@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowIcon } from '../../../../shared/ui/Icons';
-import { WordReading } from './CardText';
+import site from '../../../../shared/ui/SiteLayout/SiteLayout.module.scss';
+import { KanjiReading, WordReading } from './CardText';
 import { CardWorkspace } from './CardWorkspace';
 import { matchesKanjiSearch, matchesWordSearch } from './characters';
 import { Collections } from './Collections';
@@ -20,7 +21,7 @@ import styles from './JapaneseApp.module.scss';
 const tabs = { cards: 'Карточки', collections: 'Коллекции' };
 type Tab = keyof typeof tabs;
 const wordFilters: (Part | '')[] = ['', ...(Object.keys(parts) as Part[])];
-export function JapaneseApp() {
+export function JapaneseApp({ redesigned = false }: { redesigned?: boolean }) {
     const [searchParams, setSearchParams] = useSearchParams();
     const deck = searchParams.get('deck');
     const linkedCharacter = searchParams.get('character');
@@ -60,6 +61,16 @@ export function JapaneseApp() {
                         {forKanji ? 'Добавить кандзи' : 'Добавить слово'}
                     </button>
                 </div>
+            </div>
+        );
+    }
+
+    function emptyPreview(kind: CardKind) {
+        if (!redesigned) return hiddenLists[kind] && textbookPrompt(kind);
+        return (
+            <div className={styles.emptyCardPreview}>
+                <span aria-hidden="true" lang="ja">{kind === 'kanji' ? '字' : '語'}</span>
+                {textbookPrompt(kind)}
             </div>
         );
     }
@@ -130,7 +141,7 @@ export function JapaneseApp() {
         : { collections: activeKanjiCollections, search: kanjiSearch };
     const quizLink = (
         <button type="button" className={styles.primary}
-            disabled={kind === 'kanji' && !filteredKanji.some(hasKanjiTranslation)}
+            disabled={kind === 'kanji' ? !filteredKanji.some(hasKanjiTranslation) : filteredWords.length === 0}
             onClick={() => openQuiz(listQuizFilters)}>Начать диктант</button>
     );
     const collectionFilter = kind && (
@@ -149,8 +160,36 @@ export function JapaneseApp() {
             }} />
     );
 
+    if (redesigned && !kind) {
+        const groups = [
+            { id: 'words', title: 'Слова', glyph: vocabulary[0]?.text ?? '語', description: 'Запоминай лексику и её перевод.' },
+            { id: 'kanji', title: 'Кандзи', glyph: characters[0]?.character ?? '字', description: 'Учи иероглифы и варианты чтения.' },
+        ];
+        return (
+            <section className={styles.overview} aria-labelledby="japanese-title">
+                <div className={styles.overviewHeading}>
+                    <h1 id="japanese-title">Японский язык <span lang="ja">日本語</span></h1>
+                    <p>Выбери колоду, чтобы повторить карточки или начать диктант.</p>
+                </div>
+                <div className={styles.overviewDecks}>
+                    {groups.map(({ id, title, glyph, description }) => (
+                        <Link key={id} to={`?deck=${id}`} data-deck={id} className={styles.overviewLink}
+                            onClick={() => { setQuiz(undefined); setTab('cards'); }}>
+                            <span className={styles.deckSymbol} lang="ja" aria-hidden="true">{glyph}</span>
+                            <div className={styles.deckInfo}>
+                                <div><h2>{title}</h2><p>{description}</p></div>
+                                <span className={styles.deckArrow}><ArrowIcon /></span>
+                            </div>
+                        </Link>
+                    ))}
+                </div>
+            </section>
+        );
+    }
+
     return (
-        <div className={styles.app} data-overview={!kind}>
+        <div className={styles.app} data-overview={!kind} data-redesigned={redesigned || undefined}
+            data-viewport-workspace={redesigned && !!kind && !activeQuiz || undefined}>
             <div className={styles.intro}>
                 {kind && (
                     <button type="button" className={styles.iconButton} aria-label="К группам карточек" onClick={showGroups}>
@@ -181,7 +220,7 @@ export function JapaneseApp() {
 
             {kind && (
                 <nav className={styles.tabs} aria-label={kind === 'word' ? 'Разделы слов' : 'Разделы кандзи'}>
-                    <div className={styles.segments} role="group" aria-label="Режим">
+                    <div className={redesigned ? `${styles.segments} ${site.slidingSegments}` : styles.segments} role="group" aria-label="Режим">
                         {(Object.keys(tabs) as Tab[]).map((name) => (
                             <button key={name} aria-pressed={tab === name} onClick={() => {
                                 if (tab === name) return;
@@ -194,14 +233,14 @@ export function JapaneseApp() {
             )}
 
             {kind === 'word' && tab === 'cards' && !activeQuiz && (
-                <CardWorkspace hidden={hiddenLists.word} listLabel="Все слова" toolbarAction={quizLink}
+                <CardWorkspace hidden={hiddenLists.word} listLabel="Все слова" toolbarAction={quizLink} redesigned={redesigned}
                     onToggle={() => setHiddenLists((current) => ({ ...current, word: !current.word }))}
                     card={
                         <section className={`${styles.deck} ${styles.cardWorkspaceStage}`} aria-labelledby="japanese-title">
                             {!selectedWord && !!vocabulary.length && (
                                 <p className={styles.cardWorkspaceHint}>В списке нет слов для показа.</p>
                             )}
-                            {!vocabulary.length && hiddenLists.word && textbookPrompt('word')}
+                            {!vocabulary.length && emptyPreview('word')}
                             {selectedWord && (
                                 <div className={styles.card}>
                                     <div className={styles.cardActions}>
@@ -213,8 +252,13 @@ export function JapaneseApp() {
                                         onClick={() => setWordFlipped(!wordFlipped)} />
                                     <div className={`${styles.cardFace} ${styles.wordFace}`}>
                                         {wordFlipped
-                                            ? <strong>{selectedWord.translation}</strong>
-                                            : <strong className={styles.written}><WordReading word={selectedWord} openKanji={showKanji} /></strong>}
+                                            ? <div key={`reverse-${selectedWord.id}`} className={styles.wordTranslation}
+                                                role="region" aria-label="Перевод" tabIndex={0} onClick={() => {
+                                                    if (window.getSelection()?.isCollapsed !== false) setWordFlipped(false);
+                                                }}>
+                                                <strong>{selectedWord.translation}</strong>
+                                            </div>
+                                            : <strong key={selectedWord.id} className={styles.written}><WordReading word={selectedWord} openKanji={showKanji} /></strong>}
                                     </div>
                                 </div>
                             )}
@@ -230,11 +274,11 @@ export function JapaneseApp() {
                         </section>
                     }>
                     <div className={styles.cardWorkspaceFilters}>
-                        <div className={styles.filters} role="group" aria-label="Part of speech">
+                        <div className={styles.filters} role="group" aria-label={redesigned ? 'Части речи' : 'Part of speech'}>
                             {wordFilters.map((value) => (
                                 <button key={value} data-part={value} aria-pressed={value ? selectedParts.includes(value) : !selectedParts.length}
-                                    aria-label={value ? parts[value] : 'All parts of speech'}
-                                    title={value ? parts[value] : 'All parts of speech'} onClick={() => filterWords(value)}>
+                                    aria-label={value ? parts[value] : redesigned ? 'Все части речи' : 'All parts of speech'}
+                                    title={value ? parts[value] : redesigned ? 'Все части речи' : 'All parts of speech'} onClick={() => filterWords(value)}>
                                     {value ? partLabels[value] : 'Все'}
                                 </button>
                             ))}
@@ -308,35 +352,39 @@ export function JapaneseApp() {
                                 </table>
                             ) : vocabulary.length ? (
                                 <p>{wordSearch.trim() ? 'По этому запросу ничего не найдено.' : 'В списке пока нет слов.'}</p>
-                            ) : !hiddenLists.word && textbookPrompt('word')}
+                            ) : textbookPrompt('word')}
                         </div>
                     </div>
                 </CardWorkspace>
             )}
             {kind === 'kanji' && tab === 'cards' && !activeQuiz && (
-                <CardWorkspace hidden={hiddenLists.kanji} listLabel="Все кандзи" toolbarAction={quizLink}
+                <CardWorkspace hidden={hiddenLists.kanji} listLabel="Все кандзи" toolbarAction={quizLink} redesigned={redesigned}
                     onToggle={() => setHiddenLists((current) => ({ ...current, kanji: !current.kanji }))}
                     card={
                         <section className={`${styles.deck} ${styles.cardWorkspaceStage}`} aria-labelledby="japanese-title">
                             {!selectedKanji && characters.length > 0 && (
                                 <p className={styles.cardWorkspaceHint}>В списке нет кандзи для показа.</p>
                             )}
-                            {!characters.length && hiddenLists.kanji && textbookPrompt('kanji')}
+                            {!characters.length && emptyPreview('kanji')}
                             {selectedKanji && (
                                 <div className={styles.card}>
                                     <button className={kanjiFlipped ? styles.flipSurface : styles.cardFace}
                                         aria-label={`${character}: перевернуть карточку`} aria-pressed={kanjiFlipped}
                                         onClick={() => setKanjiFlipped(!kanjiFlipped)}>
-                                        {!kanjiFlipped && <strong className={styles.written} lang="ja">{character}</strong>}
+                                        {!kanjiFlipped && <strong key={character} className={styles.written} lang="ja">{character}</strong>}
                                     </button>
                                     {kanjiFlipped ? (
                                         <div className={styles.kanjiBack}>
-                                            <div className={styles.cardActions}>
-                                                <IconButton icon="edit" label="Редактировать кандзи и слова" onClick={() => setEditingKanji(true)} />
-                                                <IconButton icon="add" label="Добавить слово" className={styles.primary}
-                                                    onClick={() => setEditor({ target: character })} />
+                                            <div className={styles.kanjiBackHeading}>
+                                                <h2 onClick={() => {
+                                                    if (window.getSelection()?.isCollapsed !== false) setKanjiFlipped(false);
+                                                }}>{selectedKanji.translation || 'Перевод не указан'}</h2>
+                                                <div className={styles.cardActions}>
+                                                    <IconButton icon="edit" label="Редактировать кандзи и слова" onClick={() => setEditingKanji(true)} />
+                                                    <IconButton icon="add" label="Добавить слово" className={styles.primary}
+                                                        onClick={() => setEditor({ target: character })} />
+                                                </div>
                                             </div>
-                                            <h2>{selectedKanji.translation || 'Перевод не указан'}</h2>
                                             <KanjiReadings kanji={selectedKanji} words={vocabulary} onFlip={() => setKanjiFlipped(false)}
                                                 openKanji={showKanji} deleteWord={(word) => setPendingDeletion([word])} />
                                         </div>
@@ -409,12 +457,7 @@ export function JapaneseApp() {
                                                 </td>
                                             )}
                                             <td>
-                                                {kanjiSelection.enabled ? <span lang="ja">{entry.character}</span> : (
-                                                    <button type="button" className={styles.tableCardLink} lang="ja"
-                                                        aria-label={`Открыть карточку ${entry.character}`} onClick={() => showKanji(entry.character)}>
-                                                        {entry.character}
-                                                    </button>
-                                                )}
+                                                <KanjiReading card={entry} onOpen={kanjiSelection.enabled ? undefined : () => showKanji(entry.character)} />
                                             </td>
                                             <td>{entry.translation || '—'}</td>
                                             <td className={styles.wordActions}>
@@ -426,7 +469,7 @@ export function JapaneseApp() {
                                 </table>
                             ) : characters.length ? (
                                 <p>{kanjiSearch.trim() ? 'По этому запросу ничего не найдено.' : 'В списке пока нет кандзи.'}</p>
-                            ) : !hiddenLists.kanji && textbookPrompt('kanji')}
+                            ) : textbookPrompt('kanji')}
                         </div>
                     </div>
                 </CardWorkspace>

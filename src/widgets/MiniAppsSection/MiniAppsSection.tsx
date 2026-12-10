@@ -1,22 +1,12 @@
 import React from 'react';
-import classNames from 'classnames';
+import { ToolCards } from '../ToolCards/ToolCards';
 import styles from './MiniAppsSection.module.scss';
-import { AppCard, apps } from 'entities';
 
-interface MiniAppsSectionProps {
-    appBasePath?: string;
-    embedded?: boolean;
-}
-
-export const MiniAppsSection: React.FC<MiniAppsSectionProps> = ({ appBasePath = '/portfolio/apps', embedded = false }) => {
+export function MiniAppsSection() {
     return (
-        <section id="mini-apps" className={classNames(styles.section, { [styles.embedded]: embedded })}>
-            <h1>Мини приложения 💩</h1>
-            <div className={styles.container}>
-                {apps.map((app) => (
-                    <AppCard key={app.id} app={app} to={`${appBasePath}/${app.id}`} />
-                ))}
-            </div>
+        <section id="mini-apps" aria-labelledby="portfolio-apps-title">
+            <h2 id="portfolio-apps-title" className={styles.heading}>Мини-приложения</h2>
+            <ToolCards compact basePath="/portfolio/apps" />
         </section>
     );
-};
+}

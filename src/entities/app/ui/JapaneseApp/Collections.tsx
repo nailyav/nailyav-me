@@ -1,6 +1,7 @@
 import React, { FormEvent, useState } from 'react';
 import { CardKind, CardRef, Collection, compareKanjiTranslations, hasKanjiTranslation, mistakesId, parts, textbookCards, textbookCollections, textbookCopyId, useDeck } from './model';
 import { EditDialog, IconButton } from './Controls';
+import { KanjiReading, WordReading } from './CardText';
 import { ListCheckbox, ListSelectionToggle, useListSelection } from './ListSelection';
 import styles from './JapaneseApp.module.scss';
 
@@ -119,12 +120,12 @@ export function Collections({ kind, review }: { kind: CardKind; review: (id: str
                             <>
                                 <h2>{current.name}</h2>
                                 {current.id !== errorsId && (
-                                    <IconButton icon="edit" label={`Переименовать коллекцию «${current.name}»`}
-                                        className={styles.collectionEdit} onClick={() => setNameDraft(current.name)} />
-                                )}
-                                {current.id !== errorsId && (
-                                    <IconButton icon="trash" label={`Удалить коллекцию «${current.name}»`}
-                                        className={styles.collectionEdit} onClick={() => setPendingDeletionId(current.id)} />
+                                    <div className={styles.collectionTitleActions}>
+                                        <IconButton icon="edit" label={`Переименовать коллекцию «${current.name}»`}
+                                            className={styles.collectionEdit} onClick={() => setNameDraft(current.name)} />
+                                        <IconButton icon="trash" label={`Удалить коллекцию «${current.name}»`}
+                                            className={styles.collectionEdit} onClick={() => setPendingDeletionId(current.id)} />
+                                    </div>
                                 )}
                             </>
                         )}
@@ -198,7 +199,6 @@ export function Collections({ kind, review }: { kind: CardKind; review: (id: str
                                         </th>
                                     )}
                                     <th scope="col">{kind === 'word' ? 'Слово' : 'Кандзи'}</th>
-                                    {preview && <th scope="col">Чтение</th>}
                                     <th scope="col">Перевод</th>
                                     {kind === 'word' && <th scope="col">Part of speech</th>}
                                     {current && <th scope="col"><span className={styles.screenReaderOnly}>Действия</span></th>}
@@ -218,10 +218,7 @@ export function Collections({ kind, review }: { kind: CardKind; review: (id: str
                                                         onChange={() => selection.toggle(id)} />
                                                 </td>
                                             )}
-                                            <td lang="ja" title={word?.kana}>{text}</td>
-                                            {preview && (
-                                                <td lang="ja">{word?.kana || [character?.on, character?.kun].filter(Boolean).join(' · ') || '—'}</td>
-                                            )}
+                                            <td>{word ? <WordReading word={word} floating /> : character && <KanjiReading card={character} />}</td>
                                             <td>{word?.translation || character?.translation || '—'}</td>
                                             {word && <td>{parts[word.part]}{word.verbGroup && ` · group ${word.verbGroup}`}</td>}
                                             {current && (

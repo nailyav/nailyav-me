@@ -23,7 +23,7 @@ export function DeckSaveStatus() {
 
     return (
         <div className={styles.accountBar}>
-            {saveStatus.state === 'saving' && <span role="status">Сохранение…</span>}
+            {saveStatus.state === 'saving' && <span role="status">Синхронизация…</span>}
             {saveStatus.state === 'saved' && <span role="status">Сохранено</span>}
             {(saveStatus.state === 'error' || saveStatus.state === 'conflict') && (
                 <>

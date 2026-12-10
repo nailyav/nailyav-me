@@ -1,42 +1,44 @@
 import React from 'react';
-import styles from './ProjectCardPage.module.scss';
-import { ArrowIcon, getPositionColor } from 'shared';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { projects } from 'entities';
+import { ArrowIcon } from '../../shared/ui/Icons';
+import site from '../../shared/ui/SiteLayout/SiteLayout.module.scss';
+import { NotFoundPage } from '../NotFoundPage/NotFoundPage';
+import styles from './ProjectCardPage.module.scss';
 
-export const ProjectCardPage: React.FC = () => {
-    const navigate = useNavigate();
+export function ProjectCardPage() {
     const { id } = useParams();
-    const project = projects.find((project) => project.id === id);
+    const project = projects.find((entry) => entry.id === id);
 
-    const handleBack = () => {
-        navigate('/portfolio#projects');
-    };
+    if (!project) return <NotFoundPage backTo="/portfolio#projects" />;
 
-    if (project) {
-        return (
-            <div className={styles.body}>
-                <button className={styles.back} onClick={handleBack}>
-                    <ArrowIcon style={{ transform: 'rotate(180deg)' }} />{' '}
-                    <span className={styles.backText}>Вернуться к проектам</span>
-                </button>
-                <div className={styles.infoContainer}>
-                    <div className={styles.company}>{project.company}</div>
-                    <div className={styles.titleContainer}>
-                        <div className={styles.title}>{project.title}</div>
-                        <div
-                            className={styles.position}
-                            style={{ backgroundColor: getPositionColor(project.position) }}
-                        >
-                            {project.position}
-                        </div>
-                    </div>
-                    <div className={styles.dates}>{project.dates}</div>
+    return (
+        <main className={`${site.container} ${styles.page}`}>
+            <Link to="/portfolio#projects" className={site.back}>
+                <ArrowIcon style={{ transform: 'rotate(180deg)' }} /> К проектам
+            </Link>
+            <article className={styles.article}>
+                <header className={styles.heading}>
+                    <p>{project.company}</p>
+                    <h1>{project.title}</h1>
+                    <dl className={styles.meta}>
+                        <div><dt>Роль</dt><dd>{project.position}</dd></div>
+                        {project.dates && <div><dt>Период</dt><dd>{project.dates}</dd></div>}
+                    </dl>
+                </header>
+                <div className={styles.content}>
+                    <section className={styles.description} aria-labelledby="project-work">
+                        <h2 id="project-work">О проекте</h2>
+                        {(project.extendedDescription || project.description).trim().split(/\n\s*\n/).map((paragraph) => (
+                            <p key={paragraph}>{paragraph}</p>
+                        ))}
+                    </section>
+                    <section className={styles.stack} aria-labelledby="project-stack">
+                        <h2 id="project-stack">Технологии</h2>
+                        <ul>{project.stack.map((item) => <li key={item}>{item}</li>)}</ul>
+                    </section>
                 </div>
-
-                <div className={styles.description}>{project.extendedDescription}</div>
-            </div>
-        );
-    }
-    return <div>Sorry page does not exist!</div>;
-};
+            </article>
+        </main>
+    );
+}

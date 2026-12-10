@@ -1,0 +1,34 @@
+.page {
+    padding-block: clamp(12px, 2vw, 26px) clamp(24px, 5vw, 64px);
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 18px;
+    margin-bottom: clamp(12px, 2vw, 26px);
+}
+
+:global(html):has(.page[data-japanese-app]) {
+    scrollbar-gutter: stable;
+}
+
+@media (min-width: 801px) and (min-height: 560px) {
+    .page[data-japanese-app] {
+        padding-block: clamp(10px, 2dvh, 20px);
+
+        .toolbar {
+            margin-bottom: 12px;
+        }
+    }
+
+    .page:has([data-viewport-workspace]) {
+        display: grid;
+        grid-template-rows: max-content minmax(0, 1fr);
+        block-size: 100%;
+        min-height: 0;
+        box-sizing: border-box;
+    }
+}

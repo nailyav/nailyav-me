@@ -4,11 +4,11 @@
     margin: 0 auto;
     padding: 32px;
     border-radius: 28px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 245, 249, 0.96) 100%);
+    background: linear-gradient(180deg, var(--site-surface), var(--site-paper));
     box-shadow:
-        0 20px 50px rgba(164, 127, 147, 0.16),
+        0 20px 50px rgb(36 29 41 / 9%),
         inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    border: 1px solid rgba(255, 154, 194, 0.22);
+    border: 1px solid var(--site-line);
     backdrop-filter: blur(16px);
     display: flex;
     flex-direction: column;
@@ -21,17 +21,26 @@
     max-width: 100%;
     padding: 8px 14px;
     border-radius: 999px;
-    background: rgba(255, 154, 194, 0.16);
-    color: var(--dark-pink);
+    background: var(--site-lavender);
+    color: var(--site-ink);
     font-size: 14px;
     font-weight: 500;
+
+    &[data-status='running'] {
+        background: var(--site-lime);
+    }
+
+    &[data-status='paused'] {
+        background: var(--site-peach);
+    }
 }
 
 .title {
     margin: 0;
+    font-family: inherit;
     font-size: 36px;
     font-weight: 500;
-    color: var(--dark-pink);
+    color: var(--site-ink);
     line-height: 1.15;
 }
 
@@ -40,7 +49,7 @@
     font-size: 18px;
     font-weight: 300;
     line-height: 1.5;
-    color: #a47f93;
+    color: var(--site-muted);
 }
 
 .clock {
@@ -49,9 +58,8 @@
     justify-content: center;
     padding: 28px;
     border-radius: 24px;
-    background: radial-gradient(circle at top, rgba(255, 192, 220, 0.35), rgba(255, 255, 255, 0.92));
-    border: 1px solid rgba(255, 154, 194, 0.26);
-    box-shadow: inset 0 1px 12px rgba(255, 255, 255, 0.5);
+    background: var(--site-plum);
+    border: 1px solid var(--site-plum);
     overflow: hidden;
 
     span {
@@ -59,7 +67,7 @@
         line-height: 1;
         font-weight: 600;
         letter-spacing: 0.04em;
-        color: var(--dark-pink);
+        color: var(--site-lime);
         text-align: center;
         word-break: break-word;
     }
@@ -77,21 +85,21 @@
     gap: 8px;
     padding: 18px 20px;
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.72);
-    border: 1px solid rgba(255, 154, 194, 0.18);
+    background: var(--site-surface);
+    border: 1px solid var(--site-line);
     min-width: 0;
 }
 
 .statLabel {
     font-size: 14px;
     font-weight: 400;
-    color: #a47f93;
+    color: var(--site-muted);
 }
 
 .statValue {
     font-size: 24px;
     font-weight: 500;
-    color: var(--dark-pink);
+    color: var(--site-ink);
     word-break: break-word;
 }
 
@@ -109,44 +117,40 @@
     font-weight: 400;
     cursor: pointer;
     transition:
-        transform 0.2s ease,
-        box-shadow 0.3s ease,
-        background-color 0.3s ease,
-        color 0.3s ease;
+        transform var(--ui-quick) var(--ui-ease),
+        background-color var(--ui-quick) ease,
+        color var(--ui-quick) ease;
 }
 
-.button:hover {
-    transform: translateY(-2px);
+@media (prefers-reduced-motion: no-preference) {
+    .button:hover {
+        transform: translateY(-2px);
+    }
+
+    .button:active {
+        transform: scale(0.97);
+    }
 }
 
-.primary {
-    background: var(--pink);
-    color: white;
-    box-shadow: 0 10px 24px rgba(255, 154, 194, 0.24);
-}
-
-.primary:hover {
-    background: #fb8cb8;
-}
-
+.primary,
 .secondary {
-    background: rgba(255, 154, 194, 0.14);
-    color: var(--dark-pink);
-    border: 1px solid rgba(255, 154, 194, 0.2);
+    background: var(--site-plum);
+    color: white;
 }
 
+.primary:hover,
 .secondary:hover {
-    background: rgba(255, 154, 194, 0.22);
+    background: var(--site-purple);
 }
 
 .ghost {
-    background: rgba(255, 255, 255, 0.7);
-    color: #a47f93;
-    border: 1px solid rgba(164, 127, 147, 0.15);
+    background: var(--site-surface);
+    color: var(--site-ink);
+    border: 1px solid var(--site-line);
 }
 
 .ghost:hover {
-    background: rgba(255, 255, 255, 0.92);
+    background: var(--site-lavender);
 }
 
 .sessionResult {
@@ -155,19 +159,19 @@
     gap: 8px;
     padding: 18px 20px;
     border-radius: 20px;
-    background: rgba(255, 245, 249, 0.95);
-    border: 1px solid rgba(255, 154, 194, 0.22);
+    background: var(--site-lavender);
+    border: 1px solid var(--site-line);
 }
 
 .sessionTitle {
     font-size: 14px;
-    color: #a47f93;
+    color: var(--site-muted);
 }
 
 .sessionTime {
     font-size: 28px;
     font-weight: 600;
-    color: var(--dark-pink);
+    color: var(--site-ink);
     word-break: break-word;
 }
 

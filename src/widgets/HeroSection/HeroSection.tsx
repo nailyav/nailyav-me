@@ -1,52 +1,34 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowIcon } from '../../shared/ui/Icons';
+import site from '../../shared/ui/SiteLayout/SiteLayout.module.scss';
 import styles from './HeroSection.module.scss';
-import { FloatingFlowers, HeaderNavLink } from 'shared';
 
-const skillList = [
-    'JavaScript',
-    'TypeScript',
-    'React',
-    'Zustand',
-    'Redux',
-    'Axios',
-    'Docker',
-    'Git',
-    'Python',
-    'Linux',
-];
+const skills = ['JavaScript', 'TypeScript', 'React', 'Zustand', 'Redux', 'Axios', 'Docker', 'Git', 'Python', 'Linux'];
 
-export const HeroSection: React.FC = () => {
+export function HeroSection() {
     return (
-        <section className={styles.hero} id="top">
-            <FloatingFlowers variant="hero" />
-
-            <div className={styles.textBlock}>
-                <h1 className={styles.h1}>Привет! Я Наиля 🌸</h1>
-                <div className={styles.info}>
-                    <h2>
-                        <span className={styles.marker}>Frontend-разработчик</span>{' '}с 3+ годами опыта в сфере и сильным
-                        бэкграундом в корпоративной разработке.
-                    </h2>
-                    <h2>Имею опыт работы на всех этапах цикла разработки динамических веб-проектов.</h2>
+        <section id="about" className={styles.hero} aria-labelledby="top">
+            <div className={styles.intro}>
+                <p className={styles.role}>Frontend-разработчик</p>
+                <h1 id="top">Обо мне</h1>
+                <p className={styles.summary}>
+                    Разрабатываю веб-интерфейсы и библиотеки компонентов. Больше трёх лет опыта, в том числе в корпоративных проектах.
+                    Работаю с проектом от дизайна до запуска.
+                </p>
+                <div className={styles.actions}>
+                    <Link to="#projects" className={`${site.button} ${site.primary}`}>К проектам <ArrowIcon /></Link>
+                    <a href="/Nailya_Frontend_Resume.pdf" download className={site.button}>Скачать резюме</a>
                 </div>
             </div>
-            <div className={styles.buttonContainer}>
-                <HeaderNavLink name="Свяжитесь со мной!" to="/portfolio#contacts" className={styles.buttonPrimary} />
-
-                <a
-                    href="/Nailya_Frontend_Resume.pdf"
-                    download="Nailya_Frontend_Resume.pdf"
-                    className={styles.buttonSecondary}
-                >
-                    Скачать резюме
-                </a>
-            </div>
-
-            <div className={styles.list}>
-                {skillList.map((skill) => (
-                    <h3 key={skill}>{skill}</h3>
-                ))}
-            </div>
+            <section className={styles.stack} aria-labelledby="stack-title">
+                <div className={styles.stackContent}>
+                    <h2 id="stack-title">Стек</h2>
+                    <ul>
+                        {skills.map((skill) => <li key={skill}>{skill}</li>)}
+                    </ul>
+                </div>
+            </section>
         </section>
     );
-};
+}

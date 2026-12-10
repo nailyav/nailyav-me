@@ -5,7 +5,12 @@ import { appLoginPath } from '../../app/auth/returnPath';
 import styles from './Header.module.scss';
 import navStyles from '../../shared/ui/HeaderNavLink/HeaderNavLink.module.scss';
 
-export function AccountMenu() {
+interface AccountMenuProps {
+    controlClassName?: string;
+    menuClassName?: string;
+}
+
+export function AccountMenu({ controlClassName, menuClassName }: AccountMenuProps) {
     const { session, logout } = useAppSession();
     const { pathname, search, hash } = useLocation();
     const onLoginPage = useMatch('/login');
@@ -26,7 +31,7 @@ export function AccountMenu() {
     if (session.kind === 'loading') return null;
     if (session.kind === 'guest') {
         return onLoginPage ? null : (
-            <Link to={appLoginPath(pathname + search + hash)} className={`${navStyles.link} ${styles.signIn}`}>
+            <Link to={appLoginPath(pathname + search + hash)} className={controlClassName ?? `${navStyles.link} ${styles.signIn}`}>
                 Войти
             </Link>
         );
@@ -47,13 +52,13 @@ export function AccountMenu() {
     }
 
     return (
-        <details className={styles.account} ref={menu} onKeyDown={(event) => {
+        <details className={menuClassName ? `${styles.account} ${menuClassName}` : styles.account} ref={menu} onKeyDown={(event) => {
             if (event.key !== 'Escape' || !event.currentTarget.open) return;
             event.preventDefault();
             event.currentTarget.open = false;
             event.currentTarget.querySelector('summary')?.focus();
         }}>
-            <summary className={navStyles.link}>{session.account.login}</summary>
+            <summary className={controlClassName ?? navStyles.link}>{session.account.login}</summary>
             <div className={styles.accountDropdown}>
                 <button type="button" disabled={busy} onClick={signOut}>
                     <span>Выйти</span>

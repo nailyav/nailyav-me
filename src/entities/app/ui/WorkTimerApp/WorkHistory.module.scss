@@ -1,0 +1,124 @@
+.history {
+    display: grid;
+    gap: 14px;
+    width: min(100%, 720px);
+    margin: 18px auto 0;
+}
+
+.panel {
+    display: grid;
+    justify-items: stretch;
+    gap: 12px;
+    min-width: 0;
+    padding: clamp(14px, 4vw, 26px);
+    border: 1px solid var(--site-line);
+    border-radius: 22px;
+    background: var(--site-surface);
+
+    h2 {
+        color: var(--site-ink);
+        font-size: clamp(1.3rem, 4vw, 1.65rem);
+        font-weight: 700;
+        letter-spacing: -0.04em;
+    }
+}
+
+.totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    div {
+        display: grid;
+        flex: 1 1 104px;
+        gap: 4px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        background: var(--site-lavender);
+    }
+
+    span {
+        color: var(--site-muted);
+        font-size: 0.8rem;
+    }
+
+    strong {
+        color: var(--site-ink);
+        font-size: 1.05rem;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.periods {
+    --segment-count: 3;
+    --segment-inset: 4px;
+    --segment-gap: 4px;
+    --segment-radius: 7px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--site-lavender);
+
+    button {
+        min-height: 42px;
+        padding: 5px 4px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        color: var(--site-ink);
+        background: transparent;
+        font: 600 0.79rem/1.2 var(--font-family-body);
+        cursor: pointer;
+
+        &:hover:not([aria-pressed='true']) {
+            border-color: var(--site-line);
+            background: rgb(255 255 255 / 50%);
+        }
+    }
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--site-ink);
+    font-size: 0.84rem;
+
+    :is(th, td) {
+        padding: 9px 4px;
+        border-bottom: 1px solid var(--site-line);
+        text-align: end;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+    }
+
+    :is(th, td):first-child {
+        text-align: start;
+    }
+
+    thead {
+        color: var(--site-muted);
+    }
+}
+
+.note {
+    margin: 0;
+    color: var(--site-muted);
+    font-size: 0.84rem;
+}
+
+.more {
+    justify-self: start;
+    min-height: 42px;
+    padding: 6px 12px;
+    border: 1px solid var(--site-line);
+    border-radius: 8px;
+    color: var(--site-ink);
+    background: var(--site-surface);
+    font: 600 0.83rem/1.25 var(--font-family-body);
+    cursor: pointer;
+
+    &:hover {
+        background: var(--site-lavender);
+    }
+}

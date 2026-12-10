@@ -107,7 +107,6 @@ export function Quiz({ initialFilters, kind, onExit }: {
                     onClick={() => setFlipped((previous) => !previous)}
                     aria-pressed={flipped}
                     aria-label={kanjiDetails ? 'Перевернуть карточку' : undefined}
-                    title="Перевернуть карточку"
                 >
                     {!kanjiDetails && (face === 'kanji'
                         ? <strong className={styles.written} lang="ja">{current.id}</strong>
@@ -119,7 +118,7 @@ export function Quiz({ initialFilters, kind, onExit }: {
                     )}
                 </button>
                 {kanjiDetails && (
-                    <div className={`${styles.kanjiBack} ${styles.quizKanjiBack}`}>
+                    <div className={styles.kanjiBack}>
                         <h2>{kanjiDetails.translation}</h2>
                         <KanjiReadings key={kanjiDetails.character} kanji={kanjiDetails} words={vocabulary} onFlip={() => setFlipped(false)} />
                     </div>

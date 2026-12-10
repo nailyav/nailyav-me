@@ -1,5 +1,5 @@
 import React, { FormEvent, useState } from 'react';
-import { isKanji, mistakesId, parts, Part, ReadingType, useDeck, Word } from './model';
+import { isKanji, mistakesId, parts, Part, ReadingType, useDeck, Word, WordUpdate } from './model';
 import { compoundReadingMarker, toHiragana } from './characters';
 import { DismissibleDetails, EditDialog } from './Controls';
 import styles from './JapaneseApp.module.scss';
@@ -28,13 +28,23 @@ export function WordEditor({ onClose, ...props }: Props) {
     );
 }
 
-export function WordForm({ word, target, words, onSave }: Omit<Props, 'onClose'>) {
+type WordFormProps = Omit<Props, 'onClose' | 'onSave'> & (
+    { onSave: (word: Word) => void; staging?: never } |
+    { onSave?: never; staging: { targets?: WordUpdate['targets']; requireTargetReading: boolean; save: (update: WordUpdate) => void } }
+);
+
+export function WordForm({ word, target, words, onSave, staging }: WordFormProps) {
     const collections = useDeck((state) => state.collections);
     const saveWord = useDeck((state) => state.saveWord);
-    const [editedCollectionIds, setEditedCollectionIds] = useState<string[]>();
+    const [editedCollectionIds, setEditedCollectionIds] = useState(() => staging?.targets?.map(({ id }) => id));
     const [creatingCollection, setCreatingCollection] = useState(false);
     const [collectionName, setCollectionName] = useState('');
     const wordCollections = collections.filter(({ kind, id }) => kind === 'word' && id !== mistakesId('word'));
+    for (const pending of staging?.targets ?? []) {
+        if (!wordCollections.some(({ id }) => id === pending.id)) {
+            wordCollections.push({ ...pending, kind: 'word', cards: [] });
+        }
+    }
     const [draft, setDraft] = useState<Omit<Word, 'id'>>(word ?? {
         text: '', kana: '', translation: '', part: 'noun', verbGroup: '', lesson: '', readings: {},
     });
@@ -49,6 +59,7 @@ export function WordForm({ word, target, words, onSave }: Omit<Props, 'onClose'>
     ].join(', ') || 'Нет';
     const [error, setError] = useState('');
     const characters = Array.from(draft.text.trim());
+    const requireTargetReading = staging?.requireTargetReading ?? !word;
 
     function update<K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) {
         setDraft((current) => ({ ...current, [key]: value }));
@@ -73,7 +84,7 @@ export function WordForm({ word, target, words, onSave }: Omit<Props, 'onClose'>
         for (const index of positions) {
             const reading = draft.readings[index]?.reading.trim();
             const type = draft.readings[index]?.type ?? '';
-            if (!reading || (!word && characters[index] === target && !type)) {
+            if (!reading || (requireTargetReading && characters[index] === target && !type)) {
                 setError('Заполните чтение каждого кандзи и выберите онное или кунное чтение для кандзи карточки.');
                 return;
             }
@@ -103,13 +114,18 @@ export function WordForm({ word, target, words, onSave }: Omit<Props, 'onClose'>
             ...draft, id: wordId ?? crypto.randomUUID(), text, kana, translation, readings,
             verbGroup: draft.part === 'verb' ? draft.verbGroup : '',
         };
-        saveWord(savedWord, editedCollectionIds || creatingCollection ? collectionTargets : undefined);
-        onSave(savedWord);
+        const targets = editedCollectionIds || creatingCollection ? collectionTargets : undefined;
+        if (staging) {
+            staging.save({ word: savedWord, targets });
+        } else {
+            saveWord(savedWord, targets);
+            onSave(savedWord);
+        }
     }
 
     return (
         <form className={styles.form} onSubmit={submit}>
-            {!word && target && (
+            {!staging && !word && target && (
                 <label>Из словаря
                     <select value="" onChange={(event) => {
                         const existing = words.find((entry) => entry.id === event.target.value);
@@ -131,7 +147,7 @@ export function WordForm({ word, target, words, onSave }: Omit<Props, 'onClose'>
             )}
             <div className={styles.fields}>
                 <label>Слово
-                    <input lang="ja" required value={draft.text} onChange={(event) => {
+                    <input lang="ja" autoFocus={!!staging} required value={draft.text} onChange={(event) => {
                         setDraft({ ...draft, text: event.target.value, readings: {} });
                         setError('');
                     }} />
@@ -202,7 +218,7 @@ export function WordForm({ word, target, words, onSave }: Omit<Props, 'onClose'>
             {characters.map((character, index) => {
                 if (!isKanji(character)) return null;
                 const current = draft.readings[index] ?? { reading: '', type: '' };
-                const typeRequired = !word && character === target;
+                const typeRequired = requireTargetReading && character === target;
                 return (
                     <div className={styles.fields} key={index}>
                         <label>Чтение {character} · знак {index + 1}
@@ -226,7 +242,9 @@ export function WordForm({ word, target, words, onSave }: Omit<Props, 'onClose'>
                 );
             })}
             {error && <p role="alert" className={styles.error}>{error}</p>}
-            <button type="submit" className={`${styles.primary} ${styles.saveWord}`}>Сохранить</button>
+            <button type="submit" className={`${styles.primary} ${styles.saveWord}`}>
+                {staging ? (word ? 'Сохранить пример' : 'Добавить пример') : 'Сохранить'}
+            </button>
         </form>
     );
 }

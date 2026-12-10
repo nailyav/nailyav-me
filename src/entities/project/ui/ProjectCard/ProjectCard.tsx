@@ -1,35 +1,24 @@
-import React from 'react';
-import styles from './ProjectCard.module.scss';
+import React, { type CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowIcon, getPositionColor } from 'shared';
-import { TProject } from 'entities/project/model/types';
-import { useNavigate } from 'react-router-dom';
+import type { TProject } from 'entities/project/model/types';
+import styles from './ProjectCard.module.scss';
 
-interface ProjectCardProps {
-    project: TProject;
-}
-
-export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
-    const navigate = useNavigate();
-
-    const handleClick = () => {
-        navigate(`/portfolio/projects/${project.id}`);
-    };
-
+export function ProjectCard({ project }: { project: TProject }) {
     return (
-        <div className={styles.card} onClick={handleClick}>
-            <div className={styles.info}>
-                <span className={styles.company}>{project.company}</span>
-                <span className={styles.position} style={{ backgroundColor: getPositionColor(project.position) }}>
+        <Link className={styles.card} to={`/portfolio/projects/${project.id}`}>
+            <div className={styles.meta}>
+                <span>{project.company}</span>
+                <span className={styles.role} style={{ '--role-color': getPositionColor(project.position) } as CSSProperties}>
                     {project.position}
                 </span>
             </div>
             <h3 className={styles.title}>{project.title}</h3>
-            <h5 className={styles.description}>{project.description}</h5>
-            <div className={styles.buttonContainer}>
-                <button className={styles.button}>
-                    <ArrowIcon />
-                </button>
+            <p className={styles.description}>{project.description}</p>
+            <div className={styles.bottom}>
+                <span>{project.dates}</span>
+                <span className={styles.arrow}><ArrowIcon /></span>
             </div>
-        </div>
+        </Link>
     );
-};
+}

@@ -1,175 +1,104 @@
-.body {
-    height: calc(100vh - 230px);
-    display: flex;
-    flex-direction: column;
-    gap: 35px;
-    margin: 50px;
-    margin-top: 0;
-    padding: 50px;
-    font-family: var(--font-family-body);
-    border-radius: 22px;
-    background-color: white;
-    overflow: auto;
+.page {
+    padding-block: clamp(12px, 3vw, 34px) clamp(35px, 6vw, 80px);
 }
 
-.back {
-    display: flex;
-    flex-direction: row;
-    gap: 20px;
-    background: transparent;
-    border: none;
-    align-items: center;
-    cursor: pointer;
+.article {
+    display: grid;
+    gap: 14px;
+    margin-top: 12px;
 }
 
-.backText {
-    font-family: var(--font-family-body);
-    font-weight: 200;
-    font-size: 16px;
-    color: var(--gray);
-    text-decoration: underline;
-}
+.heading {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(19px, 5vw, 56px);
+    border-radius: 24px;
+    color: #fff1f2;
+    background-color: #302337;
+    background-image: radial-gradient(ellipse at 87% 29%, #79425d, transparent 61%);
 
-.infoContainer {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.company {
-    font-family: var(--font-family-body);
-    font-size: 16px;
-    font-weight: 300;
-    color: var(--gray);
-}
-
-.titleContainer{
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-}
-
-.title {
-    font-family: var(--font-family-body);
-    font-size: 32px;
-    font-weight: 400;
-    color: black;
-}
-
-.position {
-    color: white;
-    background-color: var(--cyan);
-    border-radius: 15px;
-    padding: 5px 10px;
-    font-size: 14px;
-    font-weight: 300;
-}
-
-.dates {
-    font-family: var(--font-family-body);
-    font-size: 14px;
-    font-weight: 300;
-}
-
-.description {
-    font-family: var(--font-family-body);
-    font-size: 16px;
-    font-weight: 200;
-    white-space: pre-line;
-    line-height: 1.6;
-    word-break: break-word;
-}
-
-@media (max-width: 900px) {
-    .body {
-        height: calc(100vh - 194px);
-        margin: 32px;
-        margin-top: 0;
-        padding: 32px;
-        gap: 28px;
+    h1 {
+        max-width: 19ch;
+        margin: 12px 0 24px;
+        font: 700 clamp(2.25rem, 7vw, 6rem)/1.03 var(--font-family-body);
+        letter-spacing: -0.065em;
+        overflow-wrap: anywhere;
     }
 
-    .title {
-        font-size: 28px;
+    p {
+        margin: 0;
+        color: #f1bfce;
+        font-size: 0.9rem;
+        font-weight: 600;
     }
 }
 
-@media (max-width: 768px) {
-    .body {
-        height: calc(100vh - 170px);
-        margin: 20px;
-        margin-top: 0;
-        padding: 24px;
-        gap: 24px;
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 25px;
+    margin: 0;
+
+    dt {
+        color: #efc5d2;
+        font-size: 0.75rem;
+    }
+
+    dd {
+        margin: 2px 0 0;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+}
+
+.content {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 14px;
+
+    section {
+        padding: clamp(17px, 3vw, 32px);
+        border: 1px solid var(--site-line);
         border-radius: 18px;
+        background: var(--site-surface);
     }
 
-    .back {
-        gap: 12px;
-    }
-
-    .backText,
-    .company,
-    .description {
-        font-size: 15px;
-    }
-
-    .titleContainer {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 5px;
-    }
-
-    .title {
-        font-size: 24px;
-    }
-
-    .position {
-        font-size: 13px;
-        padding: 5px 9px;
-    }
-
-    .dates {
-        font-size: 13px;
+    h2 {
+        color: var(--site-ink);
+        font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+        font-weight: 700;
+        letter-spacing: -0.05em;
     }
 }
 
-@media (max-width: 480px) {
-    .body {
-        height: calc(100vh - 140px);
-        margin: 16px;
-        margin-top: 0;
-        padding: 16px;
-        gap: 20px;
-        border-radius: 14px;
+.description p {
+    max-width: 68ch;
+    margin: 12px 0 0;
+    color: var(--site-muted);
+    line-height: 1.7;
+}
+
+.stack {
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
     }
 
-    .back {
-        gap: 10px;
+    li {
+        padding: 4px 9px;
+        border-radius: 7px;
+        color: #5f2b45;
+        background: #f6e5ed;
+        font-size: 0.82rem;
     }
+}
 
-    .backText,
-    .company,
-    .description {
-        font-size: 14px;
-    }
-
-    .infoContainer {
-        gap: 8px;
-    }
-
-    .title {
-        font-size: 20px;
-    }
-
-    .position {
-        font-size: 12px;
-        border-radius: 12px;
-    }
-
-    .dates {
-        font-size: 12px;
+@media (max-width: 700px) {
+    .content {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

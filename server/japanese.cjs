@@ -81,7 +81,8 @@ function isDeck(deck) {
         ) &&
         Array.isArray(deck.deletedStarterWords) && deck.deletedStarterWords.every(isText) &&
         (deck.deletedKanji === undefined || (Array.isArray(deck.deletedKanji) && deck.deletedKanji.every(isKanji))) &&
-        (deck.kanjiCatalogVersion === undefined || deck.kanjiCatalogVersion === 2);
+        (deck.kanjiCatalogVersion === undefined || deck.kanjiCatalogVersion === 2) &&
+        (deck.textbookExamplesVersion === undefined || deck.textbookExamplesVersion === 1);
 }
 
 function authInput(body, registering) {
