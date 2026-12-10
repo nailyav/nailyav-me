@@ -71,7 +71,7 @@
         background: var(--site-plum);
 
         &:enabled:hover {
-            background: var(--site-purple);
+            background: light-dark(var(--site-purple), #75445f);
         }
     }
 
@@ -92,9 +92,9 @@
     .error {
         margin: 0;
         padding: 8px 12px;
-        border: 1px solid #e3c0cb;
+        border: 1px solid light-dark(#e3c0cb, #804054);
         border-radius: 8px;
-        background: #fff0f3;
+        background: light-dark(#fff0f3, #45232f);
         font-size: 0.875rem;
     }
 }
@@ -159,5 +159,5 @@
 }
 
 .error {
-    color: #9d2b4e;
+    color: var(--site-danger, #9d2b4e);
 }

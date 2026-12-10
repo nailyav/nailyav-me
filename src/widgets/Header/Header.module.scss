@@ -106,6 +106,6 @@
         width: min(65vw, 210px);
         margin: 6px;
         font-size: 0.875rem;
-        color: #9d2b4e;
+        color: var(--site-danger, #9d2b4e);
     }
 }

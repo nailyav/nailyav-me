@@ -27,6 +27,7 @@
     font-weight: 500;
 
     &[data-status='running'] {
+        color: var(--site-accent-ink);
         background: var(--site-lime);
     }
 
@@ -140,7 +141,7 @@
 
 .primary:hover,
 .secondary:hover {
-    background: var(--site-purple);
+    background: light-dark(var(--site-purple), #75445f);
 }
 
 .ghost {

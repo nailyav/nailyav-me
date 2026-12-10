@@ -12,7 +12,7 @@
     select {
         font: inherit;
         color: inherit;
-        background: #fff;
+        background: var(--site-surface, #fff);
         border: 1px solid var(--border);
         border-radius: 10px;
         padding: 8px 12px;
@@ -185,7 +185,7 @@
     min-height: 42px;
     padding: 3px;
     border-radius: 12px;
-    background: #eeeaf0;
+    background: light-dark(#eeeaf0, var(--site-lavender));
 
     button {
         min-width: 0;
@@ -202,7 +202,7 @@
 
         &[aria-pressed='true'] {
             color: var(--ink);
-            background: #fff;
+            background: var(--site-surface, #fff);
             box-shadow: 0 1px 4px rgb(42 22 35 / 16%);
         }
     }
@@ -220,7 +220,7 @@
 
 .app .fields > label,
 .dialog label {
-    color: #74636d;
+    color: light-dark(#74636d, var(--site-muted, #74636d));
     font-size: 0.8125rem;
 
     input,
@@ -281,7 +281,7 @@
 
 .meta {
     font-size: 0.875rem;
-    color: #745565;
+    color: light-dark(#745565, var(--site-muted, #745565));
 }
 
 .examples,
@@ -302,7 +302,7 @@
     }
 
     rt {
-        color: #646a72;
+        color: light-dark(#646a72, var(--site-muted, #646a72));
         font-size: 0.75em;
     }
 }
@@ -389,7 +389,7 @@
 }
 
 .error {
-    color: #9e2446;
+    color: light-dark(#9e2446, var(--site-danger, #9e2446));
 }
 
 .choices {
@@ -438,8 +438,8 @@
     box-sizing: border-box;
     border: 1px solid var(--card-outline);
     border-radius: 24px;
-    color: #273136;
-    background: #fff;
+    color: light-dark(#273136, var(--site-ink));
+    background: var(--site-surface, #fff);
     box-shadow: 0 8px 32px rgb(35 32 36 / 12%);
 }
 
@@ -484,7 +484,7 @@
     overflow-wrap: anywhere;
 
     &:enabled:hover {
-        background: #fff;
+        background: var(--site-surface, #fff);
     }
 
     strong {
@@ -608,7 +608,7 @@
 }
 
 .readingNote {
-    color: #646a72;
+    color: light-dark(#646a72, var(--site-muted, #646a72));
     font-size: 0.875rem;
 }
 
@@ -697,7 +697,7 @@ $part-colors: (
     width: min(100%, 960px);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(16px, 8vw, 120px);
-    color: #273136;
+    color: light-dark(#273136, var(--site-ink));
 
     > .deck {
         row-gap: clamp(22px, 3vw, 34px);
@@ -747,7 +747,7 @@ $part-colors: (
     }
 
     button[aria-pressed='true'] {
-        outline: 2px solid #273136;
+        outline: 2px solid light-dark(#273136, var(--site-ink));
         outline-offset: -2px;
     }
 
@@ -810,7 +810,7 @@ $part-colors: (
     background: transparent;
 
     &[data-active='true'] {
-        color: #923e64;
+        color: light-dark(#923e64, var(--site-danger, #923e64));
     }
 }
 
@@ -860,7 +860,7 @@ $part-colors: (
     width: 28px;
     height: 28px;
     border: 0;
-    color: #74636d;
+    color: light-dark(#74636d, var(--site-muted, #74636d));
     background: transparent;
 
     svg {
@@ -887,7 +887,7 @@ $part-colors: (
         z-index: -1;
         border: 1px solid var(--card-outline);
         border-radius: inherit;
-        background: #fff;
+        background: var(--site-surface, #fff);
         box-shadow: 0 8px 24px rgb(35 32 36 / 9%);
         pointer-events: none;
     }
@@ -902,7 +902,7 @@ $part-colors: (
     }
 
     .cardFace {
-        background: #fff;
+        background: var(--site-surface, #fff);
     }
 }
 
@@ -937,7 +937,7 @@ $part-colors: (
         place-items: center;
         border: 1px solid var(--card-outline);
         border-radius: inherit;
-        background: #fff;
+        background: var(--site-surface, #fff);
         box-shadow: 0 5px 20px rgb(35 32 36 / 10%);
         line-height: 1;
     }
@@ -953,7 +953,7 @@ $part-colors: (
     align-content: start;
     min-width: 0;
     gap: 6px;
-    color: #74636d;
+    color: light-dark(#74636d, var(--site-muted, #74636d));
     font-size: 0.8125rem;
 }
 
@@ -962,7 +962,7 @@ $part-colors: (
     border: 1px solid var(--border);
     border-radius: 10px;
     color: var(--ink);
-    background: #fff;
+    background: var(--site-surface, #fff);
 
     summary {
         display: flex;
@@ -1013,7 +1013,7 @@ $part-colors: (
         input {
             flex: 0 0 auto;
             margin: 0;
-            accent-color: #923e64;
+            accent-color: var(--site-purple, #923e64);
         }
     }
 }
@@ -1053,7 +1053,7 @@ $part-colors: (
     width: 30px;
     height: 30px;
     border: 0;
-    color: #983554;
+    color: light-dark(#983554, var(--site-danger, #983554));
     background: transparent;
 
     svg {
@@ -1195,7 +1195,7 @@ $part-colors: (
         inset: calc(100% + 4px) 0 auto;
         border: 1px solid var(--border);
         border-radius: 10px;
-        background: #fff;
+        background: var(--site-surface, #fff);
         box-shadow: 0 6px 18px rgb(35 32 36 / 12%);
     }
 }
@@ -1291,7 +1291,7 @@ $part-colors: (
 }
 
 .cardWorkspaceHint {
-    color: #74636d;
+    color: light-dark(#74636d, var(--site-muted, #74636d));
     padding-block: 12px;
 }
 
@@ -1375,7 +1375,7 @@ $part-colors: (
         position: sticky;
         z-index: 3;
         top: 0;
-        background: #fff;
+        background: var(--site-surface, #fff);
     }
 }
 
@@ -1472,7 +1472,7 @@ $part-colors: (
     box-sizing: border-box;
     border: 1px solid var(--card-outline);
     border-radius: 16px;
-    background: #fff;
+    background: var(--site-surface, #fff);
     box-shadow: 0 3px 16px rgb(35 32 36 / 12%);
 
     > span {
@@ -1481,7 +1481,7 @@ $part-colors: (
         inset-inline-start: var(--preview-padding);
         max-width: calc(100% - 2 * var(--preview-padding));
         box-sizing: border-box;
-        color: #74636d;
+        color: light-dark(#74636d, var(--site-muted, #74636d));
         font-size: 0.8125rem;
     }
 
@@ -1505,12 +1505,12 @@ $part-colors: (
     height: 16px;
     margin: 0;
     padding: 0;
-    accent-color: #923e64;
+    accent-color: var(--site-purple, #923e64);
     cursor: pointer;
 }
 
 .app .bulkRemove {
-    color: #983554;
+    color: light-dark(#983554, var(--site-danger, #983554));
 }
 
 .app .listSelectionToggle {
@@ -1563,7 +1563,7 @@ $part-colors: (
     box-sizing: border-box;
     visibility: visible;
     color: #fff;
-    background: var(--site-ink, var(--dark-pink));
+    background: light-dark(var(--site-ink, var(--dark-pink)), #69425b);
     white-space: normal;
     overflow-wrap: anywhere;
 }
@@ -1592,7 +1592,7 @@ $part-colors: (
         margin-block-start: 0.5em;
         padding: 6px 12px;
         border-radius: 8px;
-        color: var(--site-ink);
+        color: var(--site-accent-ink);
         background: var(--site-lime);
         font-size: 0.32em;
         font-weight: 600;
@@ -1686,6 +1686,7 @@ $part-colors: (
 
 .overviewLink:hover .deckArrow {
     border-color: var(--site-lime);
+    color: var(--site-accent-ink);
     background: var(--site-lime);
 }
 
@@ -1695,13 +1696,14 @@ $part-colors: (
     --wash: var(--site-lavender);
     --accent: var(--site-lime);
     --border: var(--site-line);
-    --card-outline: #d5c9e6;
+    --card-outline: light-dark(#d5c9e6, #654667);
 
     :focus-visible {
         outline-color: var(--site-purple);
     }
 
     .primary {
+        color: var(--site-accent-ink);
         font-weight: 600;
 
         &:enabled:hover {
@@ -1807,7 +1809,7 @@ $part-colors: (
         align-content: start;
 
         .card {
-            background: #f5effd;
+            background: light-dark(#f5effd, #342339);
             box-shadow: 0 5px 16px rgb(56 32 75 / 8%);
         }
 
@@ -1833,7 +1835,7 @@ $part-colors: (
 
     .filters button[data-part] {
         color: var(--site-ink);
-        background: color-mix(in srgb, var(--part-background, var(--site-surface)) 33%, var(--site-surface));
+        background: color-mix(in srgb, var(--part-background, var(--site-surface)) var(--site-tint-strength, 33%), var(--site-surface));
     }
 
     .cardWorkspaceTable {
@@ -1842,7 +1844,7 @@ $part-colors: (
         border-radius: 10px;
 
         th {
-            background: #f3edf7;
+            background: light-dark(#f3edf7, #3e2940);
             font-size: 0.8125rem;
         }
 
@@ -1892,7 +1894,7 @@ $part-colors: (
     padding-inline: 12px;
     border: 1px dashed var(--card-outline);
     border-radius: 20px;
-    background: radial-gradient(rgb(71 46 82 / 14%) 0.75px, transparent 0.75px) 0 0 / 15px 15px, #f7f2fc;
+    background: radial-gradient(light-dark(rgb(71 46 82 / 14%), #f8c5e43b) 0.75px, transparent 0.75px) 0 0 / 15px 15px, light-dark(#f7f2fc, #302035);
 
     > span {
         display: var(--empty-illustration, block);

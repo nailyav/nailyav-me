@@ -91,8 +91,8 @@
     li {
         padding: 4px 9px;
         border-radius: 7px;
-        color: #5f2b45;
-        background: #f6e5ed;
+        color: light-dark(#5f2b45, #ffcee2);
+        background: light-dark(#f6e5ed, #552c45);
         font-size: 0.82rem;
     }
 }

@@ -57,7 +57,7 @@
     place-items: center;
     border: 1px solid #6d4b67;
     border-radius: 50%;
-    color: var(--site-surface);
+    color: light-dark(var(--site-surface), var(--site-ink));
     background: var(--site-plum);
     box-shadow: 7px 10px 0 rgb(87 42 68 / 16%);
     transform: rotate(-10deg);
@@ -94,7 +94,7 @@
         inset: 4px -16px -7px 14px;
         border: 1px solid #816395;
         border-radius: inherit;
-        background: #cbb5e5;
+        background: light-dark(#cbb5e5, #633d6e);
         transform: rotate(20deg);
         content: '';
     }
@@ -154,6 +154,7 @@
 }
 
 .card:hover .arrow {
+    color: var(--site-accent-ink);
     border-color: var(--site-lime);
     background: var(--site-lime);
 }

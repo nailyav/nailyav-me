@@ -2,7 +2,13 @@
     margin: 0;
 }
 
+:global(html):has(.site[data-theme='dark']) {
+    color-scheme: dark;
+    background: #190f17;
+}
+
 .site {
+    color-scheme: light;
     --site-paper: #f7f5f0;
     --site-surface: #fffdf9;
     --site-ink: #241d29;
@@ -13,6 +19,8 @@
     --site-lime: #e5f19f;
     --site-lavender: #ede6fa;
     --site-peach: #f8ded0;
+    --site-accent-ink: #241d29;
+    --site-danger: #9d2b4e;
     --site-gutter: clamp(16px, 4vw, 48px);
     --ui-quick: 150ms;
     --ui-slide: 240ms;
@@ -147,6 +155,9 @@
 }
 
 .accountSlot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     justify-self: end;
     min-width: 0;
 }
@@ -170,6 +181,17 @@
         border-color: var(--site-purple);
         background: var(--site-lavender);
     }
+}
+
+.themeToggle {
+    flex: 0 0 42px;
+    justify-content: center;
+    padding: 0;
+}
+
+.themeIcon {
+    display: grid;
+    place-items: center;
 }
 
 .accountMenu {
@@ -235,7 +257,7 @@
 
     &:hover {
         border-color: var(--site-purple);
-        background: var(--site-purple);
+        background: light-dark(var(--site-purple), #75445f);
     }
 }
 
@@ -280,8 +302,20 @@
     }
 }
 
-.site[data-dark='true'] {
-    --site-purple: #f688b0;
+.site[data-theme='dark'] {
+    color-scheme: dark;
+    --site-paper: #190f17;
+    --site-surface: #271823;
+    --site-ink: #fff1f6;
+    --site-muted: #d7bbcb;
+    --site-line: #58394e;
+    --site-plum: #503147;
+    --site-purple: #f5a3c6;
+    --site-lime: #dce997;
+    --site-lavender: #422d4c;
+    --site-peach: #4e2e35;
+    --site-danger: #ff9ab4;
+    --site-tint-strength: 20%;
 
     .header {
         border-color: #ffffff24;
@@ -315,6 +349,38 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .themeIcon {
+        view-transition-name: theme-icon;
+    }
+
+    :global(html):has(.site)::view-transition-group(root),
+    :global(html):has(.site)::view-transition-group(theme-icon) {
+        animation-duration: 280ms;
+        animation-timing-function: ease-in-out;
+    }
+
+    :global(html):has(.site)::view-transition-old(theme-icon) {
+        animation-name: themeIconOut;
+    }
+
+    :global(html):has(.site)::view-transition-new(theme-icon) {
+        animation-name: themeIconIn;
+    }
+
+    @keyframes themeIconOut {
+        to {
+            opacity: 0;
+            transform: rotate(-24deg) scale(0.85);
+        }
+    }
+
+    @keyframes themeIconIn {
+        from {
+            opacity: 0;
+            transform: rotate(24deg) scale(0.85);
+        }
+    }
+
     .button:active,
     .accountButton:active,
     .nav a:active {

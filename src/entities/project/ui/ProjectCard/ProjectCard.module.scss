@@ -14,7 +14,7 @@
 
     &:hover {
         border-color: #b36b8c;
-        background: #fffcfc;
+        background: light-dark(#fffcfc, #33202e);
     }
 }
 
@@ -88,8 +88,8 @@
 }
 
 .card:hover .arrow {
-    border-color: #f5dce7;
-    background: #f5dce7;
+    border-color: light-dark(#f5dce7, var(--site-lavender));
+    background: light-dark(#f5dce7, var(--site-lavender));
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

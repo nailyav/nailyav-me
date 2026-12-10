@@ -5,7 +5,7 @@
     padding: clamp(18px, 4.3vw, 50px);
     border: 1px solid var(--site-line);
     border-radius: 23px;
-    background: #f7e7ee;
+    background: light-dark(#f7e7ee, #34202d);
 
     h2 {
         font-size: clamp(1.85rem, 4vw, 3.5rem);
@@ -37,7 +37,7 @@
         align-items: center;
         gap: 9px;
         padding: 8px 10px;
-        border: 1px solid #e7cbd7;
+        border: 1px solid light-dark(#e7cbd7, var(--site-line));
         border-radius: 9px;
         color: var(--site-ink);
         background: var(--site-surface);
@@ -49,7 +49,7 @@
 
         &:hover {
             border-color: #9b5274;
-            background: #fff8fa;
+            background: light-dark(#fff8fa, var(--site-lavender));
         }
     }
 

@@ -28,8 +28,8 @@
     margin: 0;
     padding: 6px 10px;
     border-radius: 20px;
-    color: #57223c;
-    background: #f7dce6;
+    color: light-dark(#57223c, #ffcee2);
+    background: light-dark(#f7dce6, #552c45);
     font-size: 0.82rem;
     font-weight: 600;
 }
