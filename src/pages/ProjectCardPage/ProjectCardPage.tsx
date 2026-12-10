@@ -10,7 +10,7 @@ export const ProjectCardPage: React.FC = () => {
     const project = projects.find((project) => project.id === id);
 
     const handleBack = () => {
-        navigate('/#projects');
+        navigate('/portfolio#projects');
     };
 
     if (project) {

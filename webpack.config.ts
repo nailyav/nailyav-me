@@ -104,7 +104,11 @@ export default (env: BuildEnv) => {
             hot: true,
             compress: true,
             historyApiFallback: true,
-            allowedHosts: 'all',
+            proxy: [{
+                context: ['/api/japanese'],
+                target: `http://127.0.0.1:${process.env.JAPANESE_API_PORT ?? 8001}`,
+            }],
+            allowedHosts: 'auto',
             client: {
                 overlay: {
                     errors: true,

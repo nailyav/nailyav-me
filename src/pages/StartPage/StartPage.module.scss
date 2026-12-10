@@ -1,0 +1,49 @@
+.page {
+    display: grid;
+    justify-items: center;
+    padding: clamp(48px, 12vh, 120px) 16px;
+    gap: 24px;
+    color: var(--dark-pink);
+    text-align: center;
+
+    h1 {
+        margin: 0;
+        font-size: clamp(36px, 8vw, 64px);
+    }
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.actions .primary,
+.actions .secondary {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 20px;
+    border: 1px solid var(--pink);
+    border-radius: 14px;
+    color: var(--dark-pink);
+    font-size: 1rem;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.actions .primary {
+    background: var(--pink);
+
+    &:hover {
+        background: #fb8cb8;
+    }
+}
+
+.actions .secondary {
+    background: rgba(255, 255, 255, 0.55);
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.85);
+    }
+}

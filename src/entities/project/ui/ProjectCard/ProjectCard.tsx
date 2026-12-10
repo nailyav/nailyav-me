@@ -12,7 +12,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
     const navigate = useNavigate();
 
     const handleClick = () => {
-        navigate(`/projects/${project.id}`);
+        navigate(`/portfolio/projects/${project.id}`);
     };
 
     return (

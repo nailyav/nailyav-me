@@ -1,0 +1,14 @@
+.layout {
+    --site-header-height: 72px;
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+
+    @media (max-width: 900px) {
+        --site-header-height: 92px;
+    }
+
+    @media (max-width: 400px) {
+        --site-header-height: 88px;
+    }
+}

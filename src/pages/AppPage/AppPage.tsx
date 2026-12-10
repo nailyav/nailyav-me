@@ -1,33 +1,32 @@
 import React from 'react';
-import styles from './AppPage.module.scss';
-import { ArrowIcon, FloatingFlowers } from 'shared';
-import { useNavigate, useParams } from 'react-router-dom';
+import { MiniAppLayout } from 'shared';
+import { useLocation, useParams } from 'react-router-dom';
 import { apps } from 'entities';
 import { appComponents } from 'entities';
+import { DeckSaveStatus } from '../../app/auth/DeckSaveStatus';
+import { useAppSession } from '../../app/auth/AppSession';
 
-export const AppPage: React.FC = () => {
-    const navigate = useNavigate();
+interface AppPageProps {
+    backTo?: string;
+}
+
+export const AppPage: React.FC<AppPageProps> = ({ backTo = '/portfolio#mini-apps' }) => {
+    const { search } = useLocation();
+    const { session } = useAppSession();
     const { id } = useParams();
     const app = apps.find((app) => app.id === id);
 
-    const handleBack = () => {
-        navigate('/#mini-apps');
-    };
-
     if (app) {
+        if (session.kind === 'loading') return <p role="status">Проверяю вход…</p>;
+
+        const deck = app.id === 'japanese' ? new URLSearchParams(search).get('deck') : null;
+
         return (
-            <div className={styles.body}>
-                <FloatingFlowers variant="soft" />
-                <button className={styles.back} onClick={handleBack}>
-                    <ArrowIcon style={{ transform: 'rotate(180deg)' }} />{' '}
-                    <span className={styles.backText}>Вернуться обратно</span>
-                </button>
-                {/* <div className={styles.infoContainer}>
-                    <div className={styles.title}>{app.title}</div>
-                    <div className={styles.description}>{app.description}</div>
-                </div> */}
+            <MiniAppLayout backTo={backTo} backLabel="Вернуться к приложениям"
+                compact={deck === 'words' || deck === 'kanji'}
+                toolbar={app.id === 'japanese' ? <DeckSaveStatus /> : undefined}>
                 {appComponents[app.id]}
-            </div>
+            </MiniAppLayout>
         );
     }
     return <div>Sorry page does not exist!</div>;

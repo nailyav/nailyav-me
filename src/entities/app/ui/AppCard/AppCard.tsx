@@ -6,13 +6,14 @@ import { TApp } from 'entities';
 
 interface AppCardProps {
     app: TApp;
+    to: string;
 }
 
-export const AppCard: React.FC<AppCardProps> = ({ app }) => {
+export const AppCard: React.FC<AppCardProps> = ({ app, to }) => {
     const navigate = useNavigate();
 
     const handleClick = () => {
-        navigate(`/apps/${app.id}`);
+        navigate(to);
     };
 
     return (

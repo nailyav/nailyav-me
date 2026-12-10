@@ -31,7 +31,7 @@ export const HeroSection: React.FC = () => {
                 </div>
             </div>
             <div className={styles.buttonContainer}>
-                <HeaderNavLink name="Свяжитесь со мной!" to="/#contacts" className={styles.buttonPrimary} />
+                <HeaderNavLink name="Свяжитесь со мной!" to="/portfolio#contacts" className={styles.buttonPrimary} />
 
                 <a
                     href="/Nailya_Frontend_Resume.pdf"

@@ -5,3 +5,4 @@ export { Tooltip } from "./Tooltip";
 export { ArrowTooltip } from "./ArrowTooltip";
 export { FloatingFlowers } from "./FloatingFlowers";
 export * from './Icons';
+export { MiniAppLayout } from './MiniAppLayout/MiniAppLayout';
